@@ -115,6 +115,15 @@ function updateFavoritesToggle() {
   toggle.firstChild.textContent = favoritesOnly ? "★ " : "☆ ";
 }
 
+function selectCategory(category) {
+  selectedCategory = category;
+  document.querySelectorAll(".filter-tab").forEach((tab) => {
+    const selected = tab.dataset.category === category;
+    tab.classList.toggle("selected", selected);
+    tab.setAttribute("aria-pressed", String(selected));
+  });
+}
+
 function render() {
   let visible = trends.filter((trend) => {
     const matchesCategory = selectedCategory === "Все" || trend.category === selectedCategory;
@@ -358,8 +367,7 @@ async function queueRefresh() {
 document.querySelector("#category-tabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
-  selectedCategory = button.dataset.category;
-  document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("selected", tab === button));
+  selectCategory(button.dataset.category);
   render();
 });
 document.querySelector("#search").addEventListener("input", (event) => {
@@ -376,12 +384,11 @@ document.querySelector("#favorites-toggle").addEventListener("click", () => {
   render();
 });
 document.querySelector("#reset-filters").addEventListener("click", () => {
-  selectedCategory = "Все";
+  selectCategory("Все");
   favoritesOnly = false;
   searchQuery = "";
   document.querySelector("#search").value = "";
   updateFavoritesToggle();
-  document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("selected", tab.dataset.category === "Все"));
   render();
 });
 document.querySelector("#refresh-button").addEventListener("click", queueRefresh);
@@ -423,8 +430,7 @@ document.querySelector("#add-form").addEventListener("submit", async (event) => 
     });
     message.textContent = result.message;
     formElement.reset();
-    selectedCategory = "Все";
-    document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("selected", tab.dataset.category === "Все"));
+    selectCategory("Все");
     await loadDashboard();
     window.setTimeout(() => addDialog.close(), 1100);
   } catch (error) {
