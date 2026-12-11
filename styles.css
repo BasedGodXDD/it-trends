@@ -82,7 +82,8 @@ h1 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: clam
 .favorites-toggle:hover, .dialog-close:hover { outline: 1px solid #c4c6b9; outline-offset: 2px; }
 .favorites-toggle span { font-size: 13.5px; }
 .favorites-toggle[aria-pressed="true"] { color: #9a7a3d; }
-.results-line { padding: 22px 0 13px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; letter-spacing: .9px; }
+.results-line { padding: 22px 0 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px 12px; font-size: 12px; letter-spacing: .9px; }
+.results-count { color: var(--muted); font-family: var(--sans); font-size: 13.5px; letter-spacing: 0; white-space: nowrap; }
 .results-legend { color: #898c83; font-family: var(--sans); font-size: 13.5px; letter-spacing: 0; }
 .results-legend i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--green); }
 .results-legend b { padding: 0 4px; font-weight: 600; }

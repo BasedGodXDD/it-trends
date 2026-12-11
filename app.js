@@ -119,6 +119,7 @@ function render() {
   document.querySelector("#results-label").textContent = favoritesOnly
     ? "ИЗБРАННОЕ"
     : selectedCategory === "Все" ? "НАБЛЮДАЕМЫЕ ТЕМЫ" : selectedCategory.toUpperCase();
+  document.querySelector("#results-count").textContent = `Показано ${visible.length} из ${trends.length}`;
 
   grid.innerHTML = visible.map((trend) => {
     const isFavorite = favorites.has(trend.id);
