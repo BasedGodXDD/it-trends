@@ -299,18 +299,24 @@ async function showDetails(id) {
   detailContent.innerHTML = `<p class="detail-copy">Загружаем измерения…</p>`;
   detailDialog.showModal();
   let trend = current;
+  let detailError = "";
   try {
     trend = await requestJson(`/api/trends/${encodeURIComponent(id)}`);
   } catch (error) {
     console.error("Не удалось загрузить подробности темы.", error);
+    detailError = error.message;
   }
   const names = { github: "GitHub", hackernews: "Hacker News", stackoverflow: "Stack Overflow" };
   const sources = Object.entries(names).map(([id, label]) => {
     const counts = trend.sources?.[id] || { recent: 0, previous: 0 };
-    const url = trend.source_links?.[id] || "#";
-    return `<div class="detail-source-row"><span>${label}</span><strong>${counts.recent} <small>сейчас</small> / ${counts.previous} <small>раньше</small></strong><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">источник ↗</a></div>`;
+    const url = trend.source_links?.[id];
+    const sourceLink = url
+      ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">источник ↗</a>`
+      : "";
+    return `<div class="detail-source-row"><span>${label}</span><strong>${counts.recent} <small>сейчас</small> / ${counts.previous} <small>раньше</small></strong>${sourceLink}</div>`;
   }).join("");
-  detailContent.innerHTML = `<span class="category-tag">${escapeHtml(trend.category)}</span>
+  detailContent.innerHTML = `${detailError ? `<p class="detail-error" role="status">Не удалось обновить подробности: ${escapeHtml(detailError)}. Показаны сведения из карточки.</p>` : ""}
+    <span class="category-tag">${escapeHtml(trend.category)}</span>
     <h2 id="detail-title">${escapeHtml(trend.name)}<span class="period">.</span></h2>
     <p class="detail-copy">${escapeHtml(trend.description)}</p>
     <div class="detail-stats">

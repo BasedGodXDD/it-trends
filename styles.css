@@ -135,6 +135,7 @@ h1 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: clam
 .dialog-close { position: absolute; top: 10px; right: 13px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 36px; }
 .detail-dialog h2 { margin: 10px 0; font-family: "Playfair Display", Georgia, serif; font-size: 46.5px; font-weight: 600; }
 .detail-copy { color: #686d63; font-size: 18px; line-height: 1.8; }
+.detail-error { margin: 12px 0; padding: 8px 10px; border-left: 2px solid var(--red); background: #f7ece8; color: var(--red); font-size: 13.5px; overflow-wrap: anywhere; }
 .detail-stats { margin: 20px 0; padding: 14px 0; display: flex; gap: 36px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .detail-stat small { display: block; color: var(--muted); font-family: var(--mono); font-size: 12px; text-transform: uppercase; }
 .detail-stat strong { display: block; margin-top: 6px; font-family: "Playfair Display", Georgia, serif; font-size: 33px; font-weight: 600; }
