@@ -147,12 +147,27 @@ function render() {
 
   emptyState.hidden = visible.length > 0;
   grid.hidden = visible.length === 0;
-  if (!trends.length && refreshPhase !== "idle" && refreshPhase !== "running") {
-    emptyState.querySelector("strong").textContent = "Пока нет собранных данных";
-    emptyState.querySelector("p").textContent = "Проверьте доступ к источникам и запросите обновление ещё раз.";
+  const emptyTitle = emptyState.querySelector("strong");
+  const emptyCopy = emptyState.querySelector("p");
+  const resetFilters = emptyState.querySelector("#reset-filters");
+  resetFilters.hidden = !favoritesOnly && selectedCategory === "Все" && !searchQuery;
+  if (!trends.length) {
+    emptyTitle.textContent = refreshPhase === "running" ? "Собираем первые данные" : "Пока нет собранных данных";
+    emptyCopy.textContent = refreshPhase === "running"
+      ? "Темы появятся здесь после завершения сбора."
+      : "Запросите обновление, чтобы собрать первые сигналы.";
+  } else if (favoritesOnly) {
+    emptyTitle.textContent = "В избранном пока нет тем";
+    emptyCopy.textContent = "Добавьте тему в избранное, нажав на звёздочку в её карточке.";
+  } else if (searchQuery) {
+    emptyTitle.textContent = "По запросу ничего не нашлось";
+    emptyCopy.textContent = "Проверьте написание или попробуйте другой запрос.";
+  } else if (selectedCategory !== "Все") {
+    emptyTitle.textContent = "В этой категории пока нет тем";
+    emptyCopy.textContent = "Выберите другую категорию или посмотрите все темы.";
   } else {
-    emptyState.querySelector("strong").textContent = "Ничего не нашлось";
-    emptyState.querySelector("p").textContent = "Попробуйте изменить запрос или выбрать другую категорию.";
+    emptyTitle.textContent = "Ничего не нашлось";
+    emptyCopy.textContent = "Попробуйте изменить запрос или фильтр.";
   }
 
   grid.querySelectorAll(".trend-card").forEach((card) => {
@@ -234,6 +249,7 @@ async function loadDashboard() {
     grid.hidden = true;
     emptyState.querySelector("strong").textContent = "Нет соединения с сервером";
     emptyState.querySelector("p").textContent = "Откройте страницу через FastAPI, а не напрямую как файл.";
+    emptyState.querySelector("#reset-filters").hidden = true;
   }
 }
 
