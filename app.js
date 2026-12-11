@@ -69,6 +69,12 @@ function formatChange(value) {
   return `${rounded > 0 ? "+" : ""}${rounded}%`;
 }
 
+function activeSources(trend) {
+  return Object.entries(trend.sources || {})
+    .filter(([, values]) => values.recent > 0 || values.previous > 0)
+    .map(([id]) => ({ id, name: SOURCE_NAMES[id] || id }));
+}
+
 function sparkline(history) {
   const values = history.map((point) => Number(point.value) || 0);
   if (!values.length) values.push(0);
@@ -112,7 +118,9 @@ function updateFavoritesToggle() {
 function render() {
   let visible = trends.filter((trend) => {
     const matchesCategory = selectedCategory === "Все" || trend.category === selectedCategory;
-    const searchable = `${trend.name} ${trend.category} ${trend.description}`.toLowerCase();
+    const searchableSources = activeSources(trend)
+      .map(({ id, name }) => `${id} ${name}`).join(" ");
+    const searchable = `${trend.id} ${trend.name} ${trend.category} ${trend.description} ${searchableSources}`.toLowerCase();
     return matchesCategory && searchable.includes(searchQuery.toLowerCase())
       && (!favoritesOnly || favorites.has(trend.id));
   });
@@ -133,10 +141,7 @@ function render() {
   grid.innerHTML = visible.map((trend) => {
     const isFavorite = favorites.has(trend.id);
     const change = Number(trend.change_percent) || 0;
-    const sourceList = Object.entries(trend.sources || {})
-      .filter(([, values]) => values.recent > 0 || values.previous > 0)
-      .map(([source]) => SOURCE_NAMES[source] || source)
-      .join(" · ");
+    const sourceList = activeSources(trend).map(({ name }) => name).join(" · ");
     const history = trend.history || [];
     return `<article class="trend-card" data-id="${escapeHtml(trend.id)}" data-category="${escapeHtml(trend.category)}" tabindex="0" aria-label="${escapeHtml(trend.name)} — открыть измерения">
       <div class="card-top">
