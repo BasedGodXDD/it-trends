@@ -13,7 +13,7 @@ import httpx
 from backend import database
 from backend.collectors import collect_signals, make_windows
 from backend.scoring import growth_percent, score_observations
-from backend.topics import DEFAULT_TOPICS, discover_tag_topics, matching_topic_ids, topic_from_user_input
+from backend.topics import DEFAULT_TOPICS, Topic, discover_tag_topics, matching_topic_ids, topic_from_user_input
 
 
 class TopicTests(unittest.TestCase):
@@ -136,6 +136,32 @@ class CollectionWindowTests(unittest.TestCase):
         dynamic = next(topic for topic in discovered if topic.id == "discovered-new-runtime")
         self.assertEqual(dynamic.name, "New Runtime")
         self.assertGreater(metrics[dynamic.id]["stackoverflow"]["recent"], 0)
+
+    def test_stackexchange_api_error_message_is_preserved(self) -> None:
+        topic = next(topic for topic in DEFAULT_TOPICS if topic.id == "python")
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.host == "api.github.com":
+                return httpx.Response(200, json={"total_count": 0, "items": []})
+            if request.url.host == "hn.algolia.com":
+                return httpx.Response(200, json={"hits": [], "nbHits": 0})
+            return httpx.Response(400, json={
+                "error_id": 400,
+                "error_name": "bad_parameter",
+                "error_message": "tag not found",
+            })
+
+        async def collect():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                return await collect_signals([topic], client)
+
+        _, sources, errors, _ = asyncio.run(collect())
+        self.assertEqual(sources["stackoverflow"]["status"], "error")
+        self.assertIn(
+            "Stack Exchange API error 400: tag not found",
+            errors["stackoverflow"]["python:recent"],
+        )
+        self.assertIn("(HTTP 400)", errors["stackoverflow"]["python:recent"])
 
 
 class DatabaseTests(unittest.TestCase):

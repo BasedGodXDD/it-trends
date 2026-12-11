@@ -283,8 +283,22 @@ async def _collect_stackoverflow(
                             "page": page,
                         },
                     )
+                    try:
+                        payload = response.json()
+                    except ValueError:
+                        response.raise_for_status()
+                        raise
+                    if not isinstance(payload, dict):
+                        raise ValueError("Stack Exchange returned an invalid response.")
+                    if "error_id" in payload:
+                        message = (
+                            f"Stack Exchange API error {payload['error_id']}: "
+                            f"{payload.get('error_message', 'unknown error')}"
+                        )
+                        if response.is_error:
+                            message += f" (HTTP {response.status_code})"
+                        raise ValueError(message)
                     response.raise_for_status()
-                    payload = response.json()
                     collected.extend(payload.get("items", []))
                     if isinstance(payload.get("quota_remaining"), int):
                         quota_remaining = payload["quota_remaining"]

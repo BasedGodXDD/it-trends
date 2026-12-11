@@ -113,7 +113,6 @@ function render() {
   if (sortMode === "name") visible.sort((a, b) => a.name.localeCompare(b.name, "ru"));
   if (sortMode === "volume") visible.sort((a, b) => b.recent_total - a.recent_total);
 
-  document.querySelector("#trend-count").textContent = trends.length;
   document.querySelector("#tracked-count").textContent = trends.length;
   document.querySelector("#rising-count").textContent = trends.filter((trend) => trend.change_percent > 0).length;
   document.querySelector("#source-count").textContent = Object.keys(SOURCE_NAMES).length;
@@ -134,7 +133,7 @@ function render() {
         <span class="category-tag">${escapeHtml(trend.category)}</span>
         ${trend.id.startsWith("discovered-") ? '<span class="discovered-tag">НАЙДЕНО ПО МЕТКАМ</span>' : ""}
         <div class="card-actions">
-          <span class="trend-date">индекс ${Number(trend.score) || 0}</span>
+          <span class="trend-date">оценка ${Number(trend.score) || 0} / 100</span>
           <button class="star-button${isFavorite ? " is-favorite" : ""}" data-favorite="${escapeHtml(trend.id)}" aria-label="${isFavorite ? "Убрать из избранного" : "Добавить в избранное"}" aria-pressed="${isFavorite}">${isFavorite ? "★" : "☆"}</button>
         </div>
       </div>
@@ -179,9 +178,6 @@ function render() {
 }
 
 function renderSources(statuses = {}, notice = "") {
-  const goodCount = Object.values(statuses).filter((source) => source.status === "ok").length;
-  const partialCount = Object.values(statuses).filter((source) => source.status === "partial").length;
-  const errorCount = Object.values(statuses).filter((source) => source.status === "error").length;
   const label = document.querySelector("#api-status");
   if (!Object.keys(statuses).length) {
     label.textContent = notice || (refreshPhase === "running"
@@ -189,16 +185,26 @@ function renderSources(statuses = {}, notice = "") {
       : "Источники подключатся при запуске сервера.");
     return;
   }
+  const stateLabels = { ok: "работает", partial: "частично", error: "ошибка" };
   const states = Object.entries(SOURCE_NAMES).map(([id, name]) => {
     const state = statuses[id]?.status || "нет данных";
-    return `<span class="source-pill ${escapeHtml(state)}"><i></i>${name}: ${escapeHtml(state)}</span>`;
+    return `<span class="source-pill ${escapeHtml(state)}"><i></i>${name}<strong>${escapeHtml(stateLabels[state] || state)}</strong></span>`;
   }).join("");
-  const summary = errorCount
-    ? `${goodCount} источника доступны, ${errorCount} временно недоступны`
-    : partialCount
-      ? `${goodCount + partialCount} источника ответили, часть результатов ограничена`
-      : `${goodCount} источника ответили`;
-  label.innerHTML = `${notice ? `<span class="source-warning">${escapeHtml(notice)}</span>` : ""}<span class="source-summary">${summary}</span><span class="source-list">${states}</span>`;
+  const failures = Object.entries(statuses)
+    .filter(([, source]) => source.status !== "ok")
+    .map(([id, source]) => {
+      const errors = Object.entries(source.errors || {});
+      const message = errors.length
+        ? errors.slice(0, 2).map(([query, error]) => `${query}: ${error}`).join("\n")
+          + (errors.length > 2 ? `\nЕщё ошибок: ${errors.length - 2}` : "")
+        : source.message || "";
+      return message
+        ? `<li><strong>${escapeHtml(SOURCE_NAMES[id] || id)}</strong><pre>${escapeHtml(message)}</pre></li>`
+        : "";
+    })
+    .filter(Boolean)
+    .join("");
+  label.innerHTML = `${notice ? `<span class="source-warning">${escapeHtml(notice)}</span>` : ""}<div class="source-status-row"><strong>Источники</strong><span class="source-list">${states}</span></div>${failures ? `<details class="source-errors"><summary>Подробности ошибок</summary><ul>${failures}</ul></details>` : ""}`;
 }
 
 async function loadDashboard() {
@@ -206,11 +212,18 @@ async function loadDashboard() {
     const dashboard = await requestJson("/api/trends?sort=score");
     trends = dashboard.trends || [];
     sourceStatus = dashboard.sources || {};
+    const lastAttempt = dashboard.last_attempt;
+    if (lastAttempt?.sources && lastAttempt.status !== "ok") {
+      sourceStatus = lastAttempt.sources;
+    }
     if (dashboard.updated_at) {
       document.querySelector("#updated-at").textContent = `обновлено ${formatDate(dashboard.updated_at)}`;
       document.querySelector("#connection-label").innerHTML = `<span class="live-dot"></span> измерения сохранены`;
     }
-    renderSources(sourceStatus);
+    const notice = lastAttempt?.status === "failed"
+      ? "Последний сбор не удался. Проверьте причины ошибки ниже."
+      : lastAttempt?.status === "partial" ? "Некоторые источники ответили с ошибкой." : "";
+    renderSources(sourceStatus, notice);
     render();
   } catch (error) {
     console.error("Не удалось загрузить тренды.", error);
@@ -234,8 +247,14 @@ async function refreshStatus() {
       : '↻ <span>Обновить</span>';
     if (refreshPhase === "running") {
       document.querySelector("#api-status").textContent = "Получаем свежие данные из GitHub, Hacker News и Stack Overflow…";
-    } else if (data.last_attempt?.status === "failed" && data.updated_at) {
-      renderSources(sourceStatus, `Последний сбор не удался. Показываем данные от ${formatDate(data.updated_at)}.`);
+    } else if (data.last_attempt?.status === "failed") {
+      sourceStatus = data.last_attempt.sources || sourceStatus;
+      renderSources(sourceStatus, data.updated_at
+        ? `Последний сбор не удался. Показываем данные от ${formatDate(data.updated_at)}.`
+        : "Последний сбор не удался. Проверьте причины ошибки ниже.");
+    } else if (data.last_attempt?.status === "partial") {
+      sourceStatus = data.last_attempt.sources || sourceStatus;
+      renderSources(sourceStatus, "Некоторые источники ответили с ошибкой.");
     } else if (data.refresh?.error && data.updated_at) {
       renderSources(sourceStatus, `Часть запросов завершилась с ошибкой: ${data.refresh.error}`);
     } else if (data.refresh?.error && !data.updated_at) {
@@ -278,7 +297,7 @@ async function showDetails(id) {
     <h2 id="detail-title">${escapeHtml(trend.name)}<span class="period">.</span></h2>
     <p class="detail-copy">${escapeHtml(trend.description)}</p>
     <div class="detail-stats">
-      <div class="detail-stat"><small>Индекс</small><strong>${Number(trend.score) || 0}<span class="detail-unit"> / 100</span></strong></div>
+      <div class="detail-stat"><small>Оценка</small><strong>${Number(trend.score) || 0}<span class="detail-unit"> / 100</span></strong></div>
       <div class="detail-stat"><small>Изменение сигнала</small><strong>${formatChange(trend.change_percent)}</strong></div>
       <div class="detail-stat"><small>Сигналы за 7 дней</small><strong>${Number(trend.recent_total) || 0}</strong></div>
     </div>

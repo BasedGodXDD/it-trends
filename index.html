@@ -28,12 +28,9 @@
         <h1>Что происходит<br>в технологиях<span class="period">.</span></h1>
         <p class="intro-copy">Сравниваем свежие сигналы из кода и технических обсуждений.<br class="desktop-break"> Темы ранжируются по активности за последние семь дней.</p>
       </div>
-      <aside class="issue-card" aria-label="Сводка за неделю">
-        <span class="issue-label">СЕЙЧАС В НАБЛЮДЕНИИ</span>
-        <strong><span id="trend-count">0</span> тем</strong>
-        <span class="issue-caption">обнаруженных тем</span>
-        <span class="issue-rule"></span>
-        <span class="issue-caption" id="updated-at">ждём первое измерение</span>
+      <aside class="issue-card" aria-label="Последнее обновление данных">
+        <span class="issue-label">ПОСЛЕДНЕЕ ОБНОВЛЕНИЕ</span>
+        <strong id="updated-at">Ещё не обновлялось</strong>
       </aside>
     </section>
 
@@ -77,7 +74,7 @@
 
     <div class="results-line">
       <span id="results-label">ПОПУЛЯРНЫЕ ТЕМЫ</span>
-      <span class="results-legend"><i></i> выборка сигналов · окна по 7 дней</span>
+      <span class="results-legend"><i></i> оценка темы · изменение за неделю</span>
     </div>
     <section class="trend-grid" id="trend-grid" aria-live="polite"></section>
     <div class="empty-state" id="empty-state" hidden>
@@ -89,7 +86,6 @@
     <p class="data-note">Сигналы — это измеренные выборки публичных API, а не полный подсчёт публикаций. Это индикатор внимания, не прогноз.</p>
 
     <section class="about" id="about">
-      <div class="about-stamp">ЗАМЕТКА<br>РЕДАКЦИИ</div>
       <div>
         <h2>Как читать этот срез</h2>
         <p>Срез сравнивает активность новых GitHub-репозиториев, историй Hacker News и вопросов Stack Overflow. Для каждого источника считаются два последовательных семидневных окна; рейтинг учитывает и объём сигналов, и изменение активности. Каталог тем можно расширять.</p>
