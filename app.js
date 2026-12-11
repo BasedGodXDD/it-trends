@@ -149,6 +149,9 @@ function render() {
 
   grid.innerHTML = visible.map((trend) => {
     const isFavorite = favorites.has(trend.id);
+    const favoriteLabel = isFavorite
+      ? `Убрать ${trend.name} из избранного`
+      : `Добавить ${trend.name} в избранное`;
     const change = Number(trend.change_percent) || 0;
     const sourceList = activeSources(trend).map(({ name }) => name).join(" · ");
     const history = trend.history || [];
@@ -158,7 +161,7 @@ function render() {
         ${trend.id.startsWith("discovered-") ? '<span class="discovered-tag">НАЙДЕНО ПО МЕТКАМ</span>' : ""}
         <div class="card-actions">
           <span class="trend-date">оценка ${Number(trend.score) || 0} / 100</span>
-          <button class="star-button${isFavorite ? " is-favorite" : ""}" data-favorite="${escapeHtml(trend.id)}" aria-label="${isFavorite ? "Убрать из избранного" : "Добавить в избранное"}" aria-pressed="${isFavorite}">${isFavorite ? "★" : "☆"}</button>
+          <button class="star-button${isFavorite ? " is-favorite" : ""}" data-favorite="${escapeHtml(trend.id)}" aria-label="${escapeHtml(favoriteLabel)}" title="${escapeHtml(favoriteLabel)}" aria-pressed="${isFavorite}">${isFavorite ? "★" : "☆"}</button>
         </div>
       </div>
       <h2>${escapeHtml(trend.name)}</h2>
