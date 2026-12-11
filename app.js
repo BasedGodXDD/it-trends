@@ -100,6 +100,15 @@ function saveFavorites() {
   }
 }
 
+function updateFavoritesToggle() {
+  const toggle = document.querySelector("#favorites-toggle");
+  const label = favoritesOnly ? "Показать все темы" : "Показать избранное";
+  toggle.setAttribute("aria-pressed", String(favoritesOnly));
+  toggle.setAttribute("aria-label", label);
+  toggle.title = label;
+  toggle.firstChild.textContent = favoritesOnly ? "★ " : "☆ ";
+}
+
 function render() {
   let visible = trends.filter((trend) => {
     const matchesCategory = selectedCategory === "Все" || trend.category === selectedCategory;
@@ -356,10 +365,9 @@ document.querySelector("#sort").addEventListener("change", (event) => {
   sortMode = event.target.value;
   render();
 });
-document.querySelector("#favorites-toggle").addEventListener("click", (event) => {
+document.querySelector("#favorites-toggle").addEventListener("click", () => {
   favoritesOnly = !favoritesOnly;
-  event.currentTarget.setAttribute("aria-pressed", String(favoritesOnly));
-  event.currentTarget.firstChild.textContent = favoritesOnly ? "★ " : "☆ ";
+  updateFavoritesToggle();
   render();
 });
 document.querySelector("#reset-filters").addEventListener("click", () => {
@@ -367,8 +375,7 @@ document.querySelector("#reset-filters").addEventListener("click", () => {
   favoritesOnly = false;
   searchQuery = "";
   document.querySelector("#search").value = "";
-  document.querySelector("#favorites-toggle").setAttribute("aria-pressed", "false");
-  document.querySelector("#favorites-toggle").firstChild.textContent = "☆ ";
+  updateFavoritesToggle();
   document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("selected", tab.dataset.category === "Все"));
   render();
 });
