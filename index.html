@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>Срез — мониторинг IT-трендов</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Срез — на главную">
+      <span class="brand-mark">с.</span>
+      <span>срез<small>наблюдаем за технологиями</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a class="active" href="#trends">Обзор</a>
+      <a href="#about">О проекте</a>
+    </nav>
+    <div class="topbar-note" id="connection-label"><span class="live-dot"></span> Подключаемся к источникам…</div>
+  </header>
+
+  <main>
+    <section class="intro" id="trends">
+      <div>
+        <p class="eyebrow">НЕБОЛЬШАЯ КАРТА ИНДУСТРИИ</p>
+        <h1>Что происходит<br>в технологиях<span class="period">.</span></h1>
+        <p class="intro-copy">Сравниваем свежие сигналы из кода и технических обсуждений.<br class="desktop-break"> Темы ранжируются по активности за последние семь дней.</p>
+      </div>
+      <aside class="issue-card" aria-label="Сводка за неделю">
+        <span class="issue-label">СЕЙЧАС В НАБЛЮДЕНИИ</span>
+        <strong><span id="trend-count">0</span> тем</strong>
+        <span class="issue-caption">обнаруженных тем</span>
+        <span class="issue-rule"></span>
+        <span class="issue-caption" id="updated-at">ждём первое измерение</span>
+      </aside>
+    </section>
+
+    <section class="pulse-row" aria-label="Краткая сводка">
+      <div class="pulse-item"><span class="pulse-number" id="tracked-count">0</span><span>актуальных тем</span></div>
+      <div class="pulse-divider"></div>
+      <div class="pulse-item"><span class="pulse-number" id="source-count">0</span><span>источника данных</span></div>
+      <div class="pulse-divider"></div>
+      <div class="pulse-item"><span class="pulse-number" id="rising-count">0</span><span>тем растут</span></div>
+      <button class="refresh-button" id="refresh-button" title="Запросить свежие данные">↻ <span>Обновить</span></button>
+      <button class="add-button" id="open-add"><span aria-hidden="true">＋</span> Следить за темой</button>
+    </section>
+    <div class="api-status" id="api-status" aria-live="polite">Подключение к локальному серверу…</div>
+
+    <section class="toolbar" aria-label="Поиск и фильтры">
+      <div class="filter-tabs" role="group" aria-label="Категории трендов" id="category-tabs">
+        <button class="filter-tab selected" data-category="Все">Все темы</button>
+        <button class="filter-tab" data-category="Разработка">Разработка</button>
+        <button class="filter-tab" data-category="Данные">Данные</button>
+        <button class="filter-tab" data-category="Инфраструктура">Инфраструктура</button>
+        <button class="filter-tab" data-category="Безопасность">Безопасность</button>
+        <button class="filter-tab" data-category="Продукты">Продукты</button>
+      </div>
+      <div class="toolbar-controls">
+        <label class="search-box">
+          <span class="sr-only">Поиск по темам</span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Найти тему..." autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <label class="sort-label" for="sort">Сортировка</label>
+        <select id="sort" aria-label="Сортировка тем">
+          <option value="score">По общему сигналу</option>
+          <option value="momentum">По изменению</option>
+          <option value="name">По названию</option>
+          <option value="volume">По объёму сейчас</option>
+        </select>
+        <button class="favorites-toggle" id="favorites-toggle" aria-pressed="false" title="Показать избранное">☆ <span>Избранное</span></button>
+      </div>
+    </section>
+
+    <div class="results-line">
+      <span id="results-label">ПОПУЛЯРНЫЕ ТЕМЫ</span>
+      <span class="results-legend"><i></i> выборка сигналов · окна по 7 дней</span>
+    </div>
+    <section class="trend-grid" id="trend-grid" aria-live="polite"></section>
+    <div class="empty-state" id="empty-state" hidden>
+      <span class="empty-mark">∅</span>
+      <strong>Ничего не нашлось</strong>
+      <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
+      <button class="text-button" id="reset-filters">Сбросить фильтры</button>
+    </div>
+    <p class="data-note">Сигналы — это измеренные выборки публичных API, а не полный подсчёт публикаций. Это индикатор внимания, не прогноз.</p>
+
+    <section class="about" id="about">
+      <div class="about-stamp">ЗАМЕТКА<br>РЕДАКЦИИ</div>
+      <div>
+        <h2>Как читать этот срез</h2>
+        <p>Срез сравнивает активность новых GitHub-репозиториев, историй Hacker News и вопросов Stack Overflow. Для каждого источника считаются два последовательных семидневных окна; рейтинг учитывает и объём сигналов, и изменение активности. Каталог тем можно расширять.</p>
+      </div>
+      <div class="about-meta"><span>СБОР ДАННЫХ</span><strong>каждые 12 часов</strong><span>История измерений хранится локально</span></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="footer-brand" href="#">срез<span>.</span></a>
+    <span>Учебная платформа мониторинга IT-трендов</span>
+    <span>GitHub · Hacker News · Stack Overflow</span>
+  </footer>
+
+  <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <button class="dialog-close" data-close aria-label="Закрыть">×</button>
+    <div id="detail-content"></div>
+  </dialog>
+
+  <dialog class="detail-dialog add-dialog" id="add-dialog" aria-labelledby="add-title">
+    <button class="dialog-close" data-close aria-label="Закрыть">×</button>
+    <p class="eyebrow">ВАША НАБЛЮДАЕМАЯ ТЕМА</p>
+    <h2 id="add-title">Добавить в список<span class="period">.</span></h2>
+    <p class="form-intro">Сервер будет искать эти слова в следующих измерениях.</p>
+    <form id="add-form">
+      <label for="topic-name">Название</label>
+      <input id="topic-name" name="name" maxlength="48" placeholder="Например, WebAssembly" required>
+      <label for="topic-category">Направление</label>
+      <select id="topic-category" name="category">
+        <option>Разработка</option><option>Данные</option><option>Инфраструктура</option><option>Безопасность</option><option>Продукты</option>
+      </select>
+      <label for="topic-note">Ключевые слова <span class="optional">(через запятую, необязательно)</span></label>
+      <textarea id="topic-note" name="keywords" rows="2" maxlength="180" placeholder="Например: model context protocol, mcp"></textarea>
+      <label for="topic-description">Короткое описание <span class="optional">(необязательно)</span></label>
+      <input id="topic-description" name="description" maxlength="240" placeholder="Что именно будем отслеживать?">
+      <label for="stackoverflow-tag">Тег Stack Overflow <span class="optional">(необязательно)</span></label>
+      <input id="stackoverflow-tag" name="stackoverflow_tag" maxlength="35" placeholder="например: python">
+      <button class="submit-button" type="submit">Добавить и начать сбор</button>
+      <p class="form-message" id="form-message" aria-live="polite"></p>
+    </form>
+  </dialog>
+</body>
+</html>
