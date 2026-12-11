@@ -332,12 +332,11 @@ async function showDetails(id) {
     console.error("Не удалось загрузить подробности темы.", error);
     detailError = error.message;
   }
-  const names = { github: "GitHub", hackernews: "Hacker News", stackoverflow: "Stack Overflow" };
-  const sources = Object.entries(names).map(([id, label]) => {
+  const sources = Object.entries(SOURCE_NAMES).map(([id, label]) => {
     const counts = trend.sources?.[id] || { recent: 0, previous: 0 };
     const url = trend.source_links?.[id];
     const sourceLink = url
-      ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">источник ↗</a>`
+      ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(`Открыть источник ${label} для темы ${trend.name}`)}">источник ↗</a>`
       : "";
     return `<div class="detail-source-row"><span>${label}</span><strong>${counts.recent} <small>сейчас</small> / ${counts.previous} <small>раньше</small></strong>${sourceLink}</div>`;
   }).join("");
