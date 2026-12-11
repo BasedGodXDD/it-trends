@@ -124,7 +124,7 @@ function render() {
     const isFavorite = favorites.has(trend.id);
     const change = Number(trend.change_percent) || 0;
     const sourceList = Object.entries(trend.sources || {})
-      .filter(([, values]) => values.recent > 0)
+      .filter(([, values]) => values.recent > 0 || values.previous > 0)
       .map(([source]) => SOURCE_NAMES[source] || source)
       .join(" · ");
     const history = trend.history || [];
